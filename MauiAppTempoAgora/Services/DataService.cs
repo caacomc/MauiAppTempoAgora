@@ -5,6 +5,28 @@ namespace MauiAppTempoAgora.Services
 {
     public class DataService
     {
+        public static string TraduzirDescricao(string? desc) // tradução da descrição 
+        {
+            if (string.IsNullOrEmpty(desc))
+                return "Sem descrição";
+
+            desc = desc.ToLower();
+
+            return desc switch
+            {
+                "clear sky" => "Céu limpo ☀️",
+                "few clouds" => "Poucas nuvens 🌤",
+                "scattered clouds" => "Nuvens dispersas ☁️",
+                "broken clouds" => "Nublado ☁️",
+                "overcast clouds" => "Encoberto ☁️",
+                "light rain" => "Chuva leve 🌧",
+                "moderate rain" => "Chuva moderada 🌧",
+                "heavy intensity rain" => "Chuva forte ⛈",
+                "thunderstorm" => "Tempestade ⛈",
+                "mist" => "Névoa 🌫",
+                _ => desc
+            };
+        }
         public static async Task<Tempo?> GetPrevisao(string cidade)
         {
             Tempo? t = null;
@@ -17,6 +39,11 @@ namespace MauiAppTempoAgora.Services
             using (HttpClient client = new HttpClient())
             {
                 HttpResponseMessage resp = await client.GetAsync(url);
+
+                if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) // código que mostra status da resposta caso cidade não for encontrada
+                {
+                    throw new Exception("Cidade não encontrada!");
+                }
 
                 if (resp.IsSuccessStatusCode)
                 {
@@ -43,7 +70,9 @@ namespace MauiAppTempoAgora.Services
                         temp_min = (double?)rascunho["main"]?["temp_min"]?.Value<double>(),
                         temp_max = (double?)rascunho["main"]?["temp_max"]?.Value<double>(),
                         speed = (double?)rascunho["wind"]?["speed"]?.Value<double>(),
-                        visibility = (int?)rascunho["visibility"]
+                        visibility = (int?)rascunho["visibility"],
+                        sunrise = sunrise.ToString("HH:mm"), // melhoria do código para apresentar na tela qual horário nasce o sol
+                        sunset = sunset.ToString("HH:mm") // melhoria do código para apresentar na tela qual horário o sol se põe
                     }; // Fecha obj do temp.
                 } // Fecha If se o status do servidor for sucesso
             } // Fecha laço using
